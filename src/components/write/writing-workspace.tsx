@@ -30,6 +30,10 @@ import { PageBreadcrumb } from './page-breadcrumb'
 import { MovePageDialog } from './move-page-dialog'
 import { insertPageLink, withLivePageLinkTitles } from './page-link-node'
 import { PageDirectoryContext, type LinkedPage } from './page-link-view'
+import { AddPageDialog } from '../embed/add-page-dialog'
+import { embedHtmlFiles, embedNewPage, isHtmlFile } from './embed-insertion'
+import { embeddedPageIds } from '@/lib/app-frame'
+import { pruneUnusedPages } from '@/lib/app-data'
 import { ancestorsOf, buildPageTree, rootOf, trashGroupOf, trashRoots } from '@/lib/page-tree'
 import { moveToFolderPatches, nestPatches, pagesInFolder, restorePatches, trashPatches, type DocPatch } from '@/lib/page-tree-operations'
 import { EMPTY_CONTENT, newDocument, newFolder, type LocalDocument, type LocalFolder, type SaveState } from '@/lib/models'
@@ -73,6 +77,8 @@ export default function WritingWorkspace() {
   const [expandedPages, setExpandedPages] = useState<Set<string>>(new Set())
   // "Link to page" picker; `at` is where a typed "@" opened it (removed when a page is picked).
   const [linkPicker, setLinkPicker] = useState<{ at?: number } | null>(null)
+  // "Embed HTML page" dialog, opened from the "/" menu.
+  const [embedOpen, setEmbedOpen] = useState(false)
   const [folderToRename, setFolderToRename] = useState<LocalFolder | null>(null)
   const [renameFolderTitle, setRenameFolderTitle] = useState('')
   const [movingDocId, setMovingDocId] = useState<string | null>(null)
@@ -167,6 +173,11 @@ export default function WritingWorkspace() {
         const expired = (await db.documents.toArray()).filter(d => d.deletedAt && Date.parse(d.deletedAt) < cutoff)
         if (expired.length) await db.documents.bulkDelete(expired.map(d => d.id))
         let all = await db.documents.toArray()
+        // Embedded pages no document uses any more go the same way, after the same grace period.
+        await pruneUnusedPages(
+          all.reduce((ids, d) => embeddedPageIds(d.content, ids), new Set<string>()),
+          new Date(cutoff),
+        ).catch(() => 0)
         const allFolders = await db.folders.toArray()
         setFolders(allFolders.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)))
         if (!all.length) {
@@ -260,11 +271,14 @@ export default function WritingWorkspace() {
           return false
         },
         handleDrop: (view, event, _slice, moved) => {
-          const files = [...(event.dataTransfer?.files ?? [])].filter(isImageFile)
-          if (moved || !files.length) return false
+          const dropped = [...(event.dataTransfer?.files ?? [])]
+          const images = dropped.filter(isImageFile)
+          const pages = dropped.filter(isHtmlFile)
+          if (moved || (!images.length && !pages.length)) return false
           event.preventDefault()
           const at = view.posAtCoords({ left: event.clientX, top: event.clientY })?.pos
-          void insertImages(view, files, at)
+          if (images.length) void insertImages(view, images, at)
+          if (pages.length) void embedHtmlFiles(view, pages, at, setNotice)
           return true
         },
       },
@@ -934,7 +948,7 @@ export default function WritingWorkspace() {
                     <Tool label={t('Delete table')} click={() => editor.chain().focus().deleteTable().run()} icon={<GoogleIcon name="close" size={17} />} />
                   </BubbleMenu>
 
-                  <SlashMenu editor={editor} onPickImage={() => imageFileRef.current?.click()} onAddSubpage={() => void addSubpageBlock()} onLinkPage={() => setLinkPicker({})} />
+                  <SlashMenu editor={editor} onPickImage={() => imageFileRef.current?.click()} onAddSubpage={() => void addSubpageBlock()} onLinkPage={() => setLinkPicker({})} onEmbed={() => setEmbedOpen(true)} />
                   <BlockHandle editor={editor} />
                 </>
               )}
@@ -1161,6 +1175,19 @@ export default function WritingWorkspace() {
           onClose={() => {
             setLinkPicker(null)
             editor?.commands.focus()
+          }}
+        />
+      )}
+
+      {embedOpen && editor && (
+        <AddPageDialog
+          onClose={() => {
+            setEmbedOpen(false)
+            editor.commands.focus()
+          }}
+          onAdd={input => {
+            setEmbedOpen(false)
+            void embedNewPage(editor.view, input, setNotice)
           }}
         />
       )}

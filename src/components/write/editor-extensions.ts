@@ -21,6 +21,7 @@ import { ImageNode } from './image-node'
 import { CalloutNode } from './callout-node'
 import { ToggleNode } from './toggle-node'
 import { PageLinkNode } from './page-link-node'
+import { EmbedNode } from './embed-node'
 import { BlockEditingBehaviors } from './block-editing-behaviors'
 import { LiveTranscriptPreview } from './live-transcript-preview'
 
@@ -49,6 +50,7 @@ export const writeExtensions = [
   CalloutNode,
   ToggleNode,
   PageLinkNode,
+  EmbedNode,
   BlockEditingBehaviors,
   LiveTranscriptPreview.configure({ listeningLabel: () => translate('Listening…', undefined, getLang()) }),
   TextStyle,

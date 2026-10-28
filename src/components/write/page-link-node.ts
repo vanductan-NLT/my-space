@@ -1,6 +1,7 @@
 import { mergeAttributes, Node } from '@tiptap/core'
 import { ReactNodeViewRenderer, type JSONContent } from '@tiptap/react'
-import { Selection, type EditorState, type Transaction } from '@tiptap/pm/state'
+import type { EditorState, Transaction } from '@tiptap/pm/state'
+import { insertBlockAtCaret } from './block-insertion'
 import { PageLinkView } from './page-link-view'
 
 /**
@@ -52,31 +53,8 @@ export const PageLinkNode = Node.create({
   },
 })
 
-/**
- * Inserts a page link at the caret. An empty line is replaced by the link (as
- * Notion does); otherwise the link goes after the current top-level block. An
- * empty paragraph follows when the link would be the last block, so writing
- * can go on below it. Returns null when the schema has no page links.
- */
-export function insertPageLink(state: EditorState, attrs: { pageId: string; title: string }): Transaction | null {
-  const type = state.schema.nodes.pageLink
-  if (!type) return null
-  const { $from } = state.selection
-  const link = type.create(attrs)
-  const tr = state.tr
-  let after: number
-  if ($from.depth === 1 && $from.parent.isTextblock && $from.parent.content.size === 0) {
-    const from = $from.before(1)
-    tr.replaceWith(from, $from.after(1), link)
-    after = from + link.nodeSize
-  } else {
-    const at = $from.depth >= 1 ? $from.after(1) : $from.pos
-    tr.insert(at, link)
-    after = at + link.nodeSize
-  }
-  if (after >= tr.doc.content.size) tr.insert(after, state.schema.nodes.paragraph.create())
-  return tr.setSelection(Selection.near(tr.doc.resolve(after), 1)).scrollIntoView()
-}
+/** Inserts a page link at the caret (see insertBlockAtCaret). Returns null when the schema has no page links. */
+export const insertPageLink = (state: EditorState, attrs: { pageId: string; title: string }): Transaction | null => insertBlockAtCaret(state, 'pageLink', attrs)
 
 /** Copy of a document where every page link carries the linked page's current title. */
 export function withLivePageLinkTitles(doc: JSONContent, titleFor: (pageId: string) => string | undefined): JSONContent {

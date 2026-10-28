@@ -494,6 +494,44 @@ const VI: Record<string, string> = {
   'Opening workout log': 'Đang mở sổ tập',
   'Workout log could not be embedded': 'Không nhúng được sổ tập',
   'Open workout log': 'Mở sổ tập',
+
+  // Embedded pages
+  'Embed HTML page': 'Nhúng trang HTML',
+  'Show an HTML page or a link right here': 'Hiện một trang HTML hoặc một link ngay tại đây',
+  'Embed an HTML page': 'Nhúng trang HTML',
+  'Embed': 'Nhúng',
+  'Untitled page': 'Trang chưa đặt tên',
+  'Reload page': 'Tải lại trang',
+  'Download HTML': 'Tải HTML về',
+  'Replace the HTML': 'Thay bằng HTML khác',
+  'Fill the window': 'Phóng to toàn màn hình',
+  'Back to the page': 'Thu về trong trang',
+  'Remove block': 'Gỡ khối này',
+  'Resize the embedded page': 'Đổi chiều cao trang nhúng',
+  'This page is no longer stored': 'Trang này không còn được lưu',
+  'It was removed from this browser, for example by clearing site data. Remove this block, or embed the page again from the / menu.':
+    'Trang đã bị xoá khỏi trình duyệt này, ví dụ do xoá dữ liệu trang web. Hãy gỡ khối này, hoặc nhúng lại trang từ menu /.',
+  'Browser storage is full. Download this page’s HTML before leaving.': 'Bộ nhớ trình duyệt đã đầy. Hãy tải HTML của trang này về trước khi rời đi.',
+  'This change could not be saved.': 'Không lưu được thay đổi này.',
+  'That is too large (over 5 MB). A page this big is probably not what you meant.': 'File quá lớn (trên 5 MB). Có lẽ đây không phải trang bạn định thêm.',
+  'That does not look like an HTML file.': 'Đây không giống một file HTML.',
+  'HTML file': 'File HTML',
+  'Paste HTML': 'Dán mã HTML',
+  'Choose an .html file': 'Chọn file .html',
+  'The page runs in a sandbox: it cannot read your documents or boards. Its own data is saved in this browser.':
+    'Trang chạy trong khung cách ly: không đọc được tài liệu hay bảng vẽ của bạn. Dữ liệu riêng của trang được lưu trong trình duyệt này.',
+  'Paste the page’s HTML code here': 'Dán mã HTML của trang vào đây',
+  'HTML code': 'Mã HTML',
+  'Shown as it is, so the site must allow being framed. Many do not; the page then offers to open in a new tab.':
+    'Hiện nguyên trang, nên trang web phải cho phép nhúng. Nhiều trang không cho; khi đó sẽ có nút mở ở tab mới.',
+  'Name (optional)': 'Tên (không bắt buộc)',
+  'Choose a file, paste HTML code, or paste a link first.': 'Hãy chọn file, dán mã HTML hoặc dán link trước.',
+  'That link is not valid. Paste the whole address, starting with https://': 'Link không hợp lệ. Hãy dán cả địa chỉ, bắt đầu bằng https://',
+  'Links must start with https://. Only localhost may use http://.': 'Link phải bắt đầu bằng https://. Chỉ localhost được dùng http://.',
+  'claude.ai pages cannot be shown inside another site. Download the page’s HTML from Claude and add it as a file instead.':
+    'Trang claude.ai không nhúng được vào trang khác. Hãy tải HTML của trang từ Claude về rồi thêm bằng file.',
+  'Opening {title}…': 'Đang mở {title}…',
+  'This page could not be embedded': 'Không nhúng được trang này',
 }
 
 let current: Lang = 'en'

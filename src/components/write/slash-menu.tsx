@@ -43,9 +43,12 @@ export function SlashMenu({
   onPickImage,
   onAddSubpage,
   onLinkPage,
+  onEmbed,
 }: {
   editor: Editor
   onPickImage: () => void
+  /** "Embed": choose an HTML file, pasted code or a link to show inside this page. */
+  onEmbed: () => void
   /** "Page": create a sub-page of this page and insert a link block to it. */
   onAddSubpage: () => void
   /** "Link to page": pick an existing page and insert a link block to it. */
@@ -63,6 +66,7 @@ export function SlashMenu({
     { category: 'Basic blocks', title: 'Link to page', hint: 'Link to an existing page', keywords: 'link page mention reference lien ket trang', icon: <GoogleIcon name="link" size={18} />, run: () => onLinkPage() },
     ...ITEMS.slice(1),
     { category: 'Advanced blocks', title: 'Image', hint: 'Upload or paste', keywords: 'image picture photo img upload hinh anh', icon: <GoogleIcon name="image" size={18} />, run: () => onPickImage() },
+    { category: 'Advanced blocks', title: 'Embed HTML page', hint: 'Show an HTML page or a link right here', keywords: 'embed html page app artifact iframe website link claude nhung trang giao dien', icon: <GoogleIcon name="web_asset" size={18} />, run: () => onEmbed() },
   ]
   const q = open?.query.toLowerCase() ?? ''
   // Matches the English name, the translated name and the keywords.

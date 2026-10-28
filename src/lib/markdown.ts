@@ -52,6 +52,9 @@ const block = (node: JSONContent): string => {
     case 'pageLink':
       // Links between pages only work inside My Space; elsewhere the title stays readable.
       return `📄 ${node.attrs?.title || 'Untitled'}`
+    case 'htmlEmbed':
+      // An embedded page only runs inside My Space; elsewhere its name marks where it was.
+      return `🧩 ${node.attrs?.title || 'Embedded page'}`
     case 'bulletList':
       return children.map(item => `- ${indent(children2md(item), '  ')}`).join('\n')
     case 'orderedList': {
