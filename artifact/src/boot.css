@@ -108,3 +108,7 @@ body { background: var(--background, #111); color: var(--text, #eee); }
 @media (prefers-reduced-motion: reduce) {
   .cloud-badge[data-state="saving"] .dot { animation: none; }
 }
+
+/* Thanh dưới trên điện thoại: chỉ các chế độ chính (Vẽ, Khung ảnh mở từ Không gian). */
+.mobile-nav .nav-link[data-mobile="false"] { display: none; }
+.rail .brand { text-decoration: none; color: inherit; }

@@ -10,7 +10,11 @@
     }
   }
   let store = load() // path -> data
-  const save = () => localStorage.setItem(KEY, JSON.stringify(store))
+  const watchers = new Set()
+  const save = () => {
+    localStorage.setItem(KEY, JSON.stringify(store))
+    setTimeout(() => watchers.forEach(w => w()), 0)
+  }
   const delay = () => new Promise(r => setTimeout(r, 5))
   const snap = (path, data) => ({ id: path.split('/').pop(), exists: data !== undefined, data: () => (data === undefined ? undefined : JSON.parse(JSON.stringify(data))), metadata: { fromCache: false, hasPendingWrites: false } })
   const docRef = path => ({
@@ -58,6 +62,13 @@
       else docs.sort(([a], [b]) => (a < b ? -1 : 1))
       docs = docs.slice(0, lim)
       return { docs: docs.map(([p, d]) => snap(p, d)), size: docs.length, empty: !docs.length, metadata: { fromCache: false }, docChanges: () => [] }
+    },
+    onSnapshot(next, err) {
+      const q = query(coll, filters, order, lim)
+      const run = () => q.get().then(next, err)
+      watchers.add(run)
+      run()
+      return () => watchers.delete(run)
     },
   })
   const db = Object.freeze({

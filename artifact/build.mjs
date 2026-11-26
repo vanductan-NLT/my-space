@@ -236,6 +236,7 @@ const OVERRIDES = new Map(
     [join(MS, 'src/components/health/health-workspace.tsx')]: 'myspace/health-workspace.tsx',
     [join(MS, 'src/components/settings-sheet.tsx')]: 'myspace/settings-sheet.tsx',
     [join(MS, 'src/components/create/tldraw-canvas.tsx')]: 'myspace/tldraw-canvas.tsx',
+    [join(MS, 'src/components/app-shell.tsx')]: 'myspace/app-shell.tsx',
     // TanFlow
     [join(TANFLOW, 'src/hooks/useLocalStorage.ts')]: 'tanflow/useLocalStorage.ts',
     [join(TANFLOW, 'src/hooks/useTheme.ts')]: 'tanflow/useTheme.ts',
@@ -460,6 +461,7 @@ log('Trang')
   const fontLinks = [
     ...links,
     'https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap',
+    'https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap',
   ]
     .map(u => `<link rel="stylesheet" href="${u.replaceAll('&', '&amp;')}">`)
     .join('\n')

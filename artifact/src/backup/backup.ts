@@ -7,6 +7,8 @@ import { flushAll } from '../cloud/mirror'
 import { getAssets } from '../cloud/runtime'
 import { applyChanges as sotapApply, ASSET_PREFIX, getAll as sotapAll } from '../sotap/cloud-store'
 import { kvDump, kvSet, TF_PREFIX } from '../tanflow/cloud-kv'
+import { readConfig, saveConfig, type SpaceConfig } from '../myspace/space-store'
+import { getDb } from '../cloud/runtime'
 
 // Sao lưu và chuyển dữ liệu: một file .zip chứa cả ba app, mở được bằng bất kỳ trình giải nén nào.
 //   my-space-backup.json        định dạng sao lưu gốc của My Space (nhập được cả vào bản web cũ)
@@ -79,6 +81,20 @@ export async function buildBackupZip(withPhotos: boolean, progress: ExportProgre
   progress('TanFlow')
   const tf = kvDump()
   files['tanflow.json'] = strToU8(JSON.stringify({ format: 'tanflow-backup', version: 1, exportedAt: new Date().toISOString(), keys: tf }, null, 1))
+  progress('Không gian, Việc')
+  files['my-space-launcher.json'] = strToU8(JSON.stringify({ format: 'my-space-launcher', version: 1, config: readConfig() }, null, 1))
+  let taskCount = 0
+  try {
+    const db = await getDb()
+    if (db) {
+      const [tasks, days] = await Promise.all([db.collection('tasks').limit(1000).get(), db.collection('days').limit(1000).get()])
+      const list = tasks.docs.map(d => ({ id: d.id, ...d.data() }))
+      taskCount = list.length
+      files['tasks.json'] = strToU8(JSON.stringify({ format: 'tasks-backup', version: 1, tasks: list, days: days.docs.map(d => ({ id: d.id, ...d.data() })) }, null, 1))
+    }
+  } catch {
+    /* không đọc được danh sách việc: bỏ qua */
+  }
   progress('Sổ tập Tân')
   let st: AppData = { weights: [], sessions: [], sets: [], photos: [] }
   let stNote = ''
@@ -117,12 +133,14 @@ export async function buildBackupZip(withPhotos: boolean, progress: ExportProgre
       '',
       'my-space-backup.json  trang viết, thư mục, bảng vẽ, trang HTML nhúng',
       'tanflow.json          công việc, cài đặt Pomodoro, nhắc nhở của TanFlow',
+      'tasks.json            danh sách Việc và tiến độ từng ngày',
+      'my-space-launcher.json  các ô và nhóm trong Không gian',
       'so-tap-tan/           số liệu tập (data.json và CSV cùng cột với Google Sheet cũ), ảnh tiến độ',
     ].join('\r\n'),
   )
   const zipped = zipSync(files, { level: 6 })
   const summary =
-    `${ms.documents.length} trang, ${ms.boards.length} bảng vẽ, ${Object.keys(tf).length} mục TanFlow, ` +
+    `${ms.documents.length} trang, ${ms.boards.length} bảng vẽ, ${taskCount} việc, ${Object.keys(tf).length} mục TanFlow, ` +
     `${st.weights.length} lần cân, ${st.sessions.length} buổi tập, ${st.sets.length} hiệp, ${photos} ảnh${stNote}`
   return { blob: new Blob([zipped], { type: 'application/zip' }), summary }
 }
@@ -205,6 +223,24 @@ export async function importAll(files: File[], pasted: string, progress: (msg: s
         const r = await importBackup(parseBackup(value))
         report.reloadMySpace = true
         report.lines.push(`My Space: thêm ${r.added}, cập nhật ${r.updated}, giữ bản mới hơn trên máy và thêm bản sao ${r.keptAsCopy}.`)
+      } else if (value?.format === 'my-space-launcher' && value.config && typeof value.config === 'object') {
+        saveConfig(value.config as SpaceConfig)
+        report.lines.push(`Không gian: ${(value.config as SpaceConfig).groups?.length ?? 0} nhóm ô.`)
+      } else if (value?.format === 'tasks-backup' && Array.isArray(value.tasks)) {
+        const db = await getDb()
+        if (!db) throw new Error('chưa nối được cloud')
+        let n = 0
+        for (const raw of value.tasks as Record<string, unknown>[]) {
+          const { id, ...rest } = raw
+          if (typeof id !== 'string' || !/^[A-Za-z0-9_\-.~:@+]{1,150}$/.test(id) || typeof rest.title !== 'string') continue
+          await db.collection('tasks').doc(id).set(rest)
+          n++
+        }
+        for (const raw of (Array.isArray(value.days) ? value.days : []) as Record<string, unknown>[]) {
+          const { id, ...rest } = raw
+          if (typeof id === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(id)) await db.collection('days').doc(id).set(rest)
+        }
+        report.lines.push(`Việc: ${n} việc.`)
       } else if (value?.format === 'tanflow-backup' && value.keys && typeof value.keys === 'object') {
         const keys = Object.entries(value.keys as Record<string, unknown>).filter(([k, v]) => k.startsWith(TF_PREFIX) && typeof v === 'string')
         for (const [k, v] of keys) kvSet(k, v as string)

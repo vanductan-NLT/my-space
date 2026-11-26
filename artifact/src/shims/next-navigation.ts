@@ -3,7 +3,7 @@ import { useMemo, useSyncExternalStore } from 'react'
 // Thay cho next/navigation: điều hướng bằng #hash vì artifact chỉ giữ được phần #tên trên địa chỉ.
 // "/write" <-> "#write". Không có hash thì về chế độ mở lần trước (hoặc Write).
 
-export const MODES = ['/write', '/create', '/work', '/frame', '/health'] as const
+export const MODES = ['/space', '/tasks', '/write', '/create', '/work', '/frame', '/health'] as const
 
 function lastMode(): string {
   try {
@@ -12,7 +12,7 @@ function lastMode(): string {
   } catch {
     /* bỏ qua */
   }
-  return '/write'
+  return '/space'
 }
 
 export function currentPath(): string {
@@ -36,7 +36,7 @@ export function navigate(href: string, replace = false) {
 }
 
 export function usePathname(): string {
-  return useSyncExternalStore(subscribe, currentPath, () => '/write')
+  return useSyncExternalStore(subscribe, currentPath, () => '/space')
 }
 
 export function useRouter() {
