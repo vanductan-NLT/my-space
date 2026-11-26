@@ -16,11 +16,17 @@ body { background: var(--background, #111); color: var(--text, #eee); }
   width: 100%;
   height: 100%;
   min-height: 0;
-  overflow: auto;
-  overscroll-behavior: contain;
+  overflow: hidden;
   transform: translateZ(0);
   container-type: inline-size;
   isolation: isolate;
+}
+.ms-scroll {
+  position: absolute;
+  inset: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
 }
 .ms-sotap { container-name: ms-sotap; --font-display-loaded: "Barlow Condensed"; --font-body-loaded: "Be Vietnam Pro"; }
 .ms-tanflow { container-name: ms-tanflow; }
