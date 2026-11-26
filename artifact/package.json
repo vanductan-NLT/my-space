@@ -1,0 +1,15 @@
+{
+  "name": "my-space-artifact",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "devDependencies": {
+    "@tldraw/assets": "3.15.6",
+    "esbuild": "0.25.10",
+    "fflate": "0.8.2",
+    "postcss": "8.4.49",
+    "postcss-selector-parser": "7.0.0"
+  }
+}

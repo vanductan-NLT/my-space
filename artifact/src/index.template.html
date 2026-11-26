@@ -1,0 +1,31 @@
+<title>My Space</title>
+<meta name="theme-color" content="#111111">
+<!--FONTS-->
+<script>
+// Đặt giao diện, ngôn ngữ và màu nhấn đã chọn trước khi vẽ (không nháy), như layout của My Space.
+try {
+  var t = localStorage.getItem('my-space:theme');
+  if (t !== 'dark' && t !== 'light') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  document.documentElement.setAttribute('data-theme', t);
+  document.documentElement.style.colorScheme = t;
+  var l = localStorage.getItem('my-space:lang');
+  document.documentElement.lang = l === 'en' ? 'en' : 'vi';
+} catch (e) {
+  document.documentElement.setAttribute('data-theme', matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  document.documentElement.lang = 'vi';
+}
+try {
+  var accent = localStorage.getItem('my-space:accent-css');
+  if (accent) {
+    var tag = document.createElement('style');
+    tag.id = 'accent-style';
+    tag.textContent = accent;
+    document.head.appendChild(tag);
+  }
+} catch (e) {}
+</script>
+<style>
+/*STYLE*/
+</style>
+<div id="root"><main class="center-state ms-boot"><div class="spinner"></div><p class="ms-boot-text">Đang mở My Space…</p></main></div>
+<script type="module" src="app.js"></script>
