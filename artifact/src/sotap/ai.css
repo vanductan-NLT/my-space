@@ -1,0 +1,86 @@
+/* Thẻ Claude trong Sổ tập Tân: dùng token sẵn có của Sổ tập (--surface, --ink, --up, --good, --warn, --bad...).
+   File này đi qua bước thu hẹp vào .ms-sotap lúc đóng gói như CSS gốc của Sổ tập. */
+
+.ai-card { display: flex; flex-direction: column; gap: 14px; border-color: color-mix(in srgb, var(--c-violet) 35%, var(--line)); }
+.ai-head { display: flex; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+.ai-head-text { flex: 1 1 220px; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.ai-head-text .h-lg { margin: 0; }
+.ai-head-text p { margin: 0; }
+.ai-badge {
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  display: grid;
+  place-items: center;
+  flex: none;
+  color: #fff;
+  background: linear-gradient(150deg, color-mix(in srgb, var(--c-violet) 80%, #fff), var(--c-violet));
+}
+.ai-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.btn.ghost { background: transparent; }
+.ai-thinking { display: flex; align-items: center; gap: 10px; margin: 0; color: var(--muted); font-size: 14px; }
+.ai-dots { display: inline-flex; gap: 4px; }
+.ai-dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--c-violet); animation: ai-dot 1s ease-in-out infinite; }
+.ai-dots i:nth-child(2) { animation-delay: 0.15s; }
+.ai-dots i:nth-child(3) { animation-delay: 0.3s; }
+@keyframes ai-dot { 50% { opacity: 0.25; transform: translateY(-2px); } }
+.ai-summary { margin: 0; font-size: 15px; line-height: 1.5; color: var(--ink); }
+
+.ai-table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; }
+.ai-table { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 520px; }
+.ai-table th, .ai-table td { padding: 10px 12px; text-align: left; vertical-align: top; border-top: 1px solid var(--line); }
+.ai-table thead th { border-top: 0; background: var(--surface2); font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
+.ai-table tbody th { font-weight: 600; color: var(--ink); }
+.ai-table .num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ai-pick { font-weight: 700; color: var(--ink); }
+.ai-pick.up { color: var(--good); }
+.ai-pick.down { color: var(--warn); }
+.ai-why { color: var(--ink2); min-width: 160px; }
+.ai-trend { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 12.5px; font-weight: 600; background: var(--surface2); color: var(--muted); white-space: nowrap; }
+.ai-trend.up { background: color-mix(in srgb, var(--good) 15%, transparent); color: var(--good); }
+.ai-trend.stall { background: color-mix(in srgb, var(--warn) 16%, transparent); color: var(--warn); }
+.ai-trend.down { background: color-mix(in srgb, var(--bad) 14%, transparent); color: var(--bad); }
+.ai-trend.new { background: var(--up-soft); color: var(--up); }
+
+.ai-report { display: flex; flex-direction: column; gap: 16px; }
+.ai-where { display: flex; flex-direction: column; gap: 4px; padding: 14px; border-radius: 14px; background: var(--surface2); }
+.ai-where p { margin: 0; }
+.ai-stage { font-family: var(--font-display); font-weight: 700; font-size: 20px; letter-spacing: 0.01em; color: var(--c-violet); }
+.ai-level { font-size: 15px; line-height: 1.5; color: var(--ink); }
+.ai-block { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.ai-block h3 { margin: 0; font-size: 15px; font-weight: 700; color: var(--ink); }
+.ai-block p { margin: 0; line-height: 1.5; }
+.ai-block ul { list-style: disc; margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; line-height: 1.45; }
+.ai-block.good h3 { color: var(--good); }
+.ai-block.warn h3 { color: var(--warn); }
+.ai-two { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.ai-week { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+.ai-week li { display: grid; grid-template-columns: 52px minmax(0, 9em) minmax(0, 1fr); gap: 10px; padding: 9px 12px; border-top: 1px solid var(--line); font-size: 14px; align-items: baseline; }
+.ai-week li:first-child { border-top: 0; }
+.ai-week .num { font-variant-numeric: tabular-nums; color: var(--muted); }
+
+.ai-ask { padding-top: 14px; border-top: 1px solid var(--line); }
+.ai-chat { display: flex; flex-direction: column; gap: 10px; max-height: 420px; overflow-y: auto; }
+.ai-q { align-self: flex-end; max-width: 85%; margin: 0; padding: 9px 13px; border-radius: 14px 14px 4px 14px; background: var(--up-soft); color: var(--ink); font-size: 14px; }
+.ai-a { max-width: 95%; padding: 10px 14px; border-radius: 14px 14px 14px 4px; background: var(--surface2); font-size: 14px; line-height: 1.55; color: var(--ink); }
+.ai-a p, .ai-a ul, .ai-a ol { margin: 0 0 8px; }
+.ai-a > :last-child { margin-bottom: 0; }
+.ai-a ul, .ai-a ol { padding-left: 20px; }
+.ai-a ul { list-style: disc; }
+.ai-a ol { list-style: decimal; }
+.ai-a table { border-collapse: collapse; margin: 6px 0; font-size: 13px; }
+.ai-a th, .ai-a td { border: 1px solid var(--line); padding: 4px 8px; }
+.ai-suggest { display: flex; flex-wrap: wrap; gap: 8px; }
+.ai-suggest .chip { border: 1px solid var(--line2); background: var(--surface); color: var(--ink2); border-radius: 999px; padding: 7px 12px; font: inherit; font-size: 13px; cursor: pointer; text-align: left; }
+.ai-suggest .chip:hover { border-color: var(--c-violet); color: var(--ink); }
+.ai-form { display: flex; gap: 8px; }
+.ai-form input { flex: 1; min-width: 0; min-height: 44px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--line2); background: var(--surface); color: var(--ink); font: inherit; font-size: 15px; }
+.ai-form input:focus { outline: 2px solid var(--c-violet); outline-offset: 1px; }
+
+@media (max-width: 560px) {
+  .ai-week li { grid-template-columns: 46px minmax(0, 1fr); }
+  .ai-week li .muted { grid-column: 2; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ai-dots i { animation: none; }
+}

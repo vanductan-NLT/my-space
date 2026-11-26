@@ -11,6 +11,7 @@ import { bootTanflowCloud } from '../tanflow/cloud-kv'
 import { bootMySpaceCloud, type BootResult } from './cloud-dexie'
 import { applyAppIcon } from '../cloud/desktop'
 import { bootSpaceCloud } from './space-store'
+import { bootKv } from '../cloud/kv'
 
 // Gốc của My Space trong artifact: thay cho app router của Next. Ba chế độ Write, Create, Frame là
 // "trang"; Work (TanFlow) và Health (Sổ tập Tân) nằm sẵn trong AppShell như bản gốc.
@@ -25,10 +26,17 @@ const Create = dynamic(() => import('myspace/components/create/creative-workspac
 const Frame = dynamic(() => import('myspace/components/frame/frame-studio'), { loading: spinner })
 const Space = dynamic(() => import('./space-workspace'), { loading: spinner })
 const Tasks = dynamic(() => import('./tasks-workspace'), { loading: spinner })
+const WriteAi = dynamic(() => import('./write-ai').then(m => ({ default: m.WriteAi })))
 
 function Page() {
   const path = usePathname()
-  if (path === '/write') return <Write />
+  if (path === '/write')
+    return (
+      <>
+        <Write />
+        <WriteAi />
+      </>
+    )
   if (path === '/create') return <Create />
   if (path === '/frame') return <Frame />
   if (path === '/space') return <Space />
@@ -77,7 +85,7 @@ export async function mount(el: HTMLElement) {
   void applyAppIcon()
   await getDb()
   const boot: BootResult = await bootMySpaceCloud()
-  await Promise.all([bootTanflowCloud(), bootSpaceCloud()])
+  await Promise.all([bootTanflowCloud(), bootSpaceCloud(), bootKv()])
   if (!location.hash) history.replaceState(null, '', `#${currentPath().slice(1)}`)
   el.textContent = ''
   createRoot(el).render(

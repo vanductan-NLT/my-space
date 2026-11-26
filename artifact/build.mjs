@@ -195,7 +195,7 @@ const run = (cmd, args, cwd) => execFileSync(cmd, args, { cwd, stdio: ['ignore',
 log('CSS Sổ tập Tân')
 {
   const input = join(TMP, 'sotap-in.css')
-  writeFileSync(input, `@import "${join(SOTAP, 'app/globals.css')}";\n@source "${join(SRC, 'sotap')}";\n`)
+  writeFileSync(input, `@import "${join(SOTAP, 'app/globals.css')}";\n@import "${join(SRC, 'sotap/ai.css')}";\n@source "${join(SRC, 'sotap')}";\n`)
   run(join(SOTAP, 'node_modules/.bin/tailwindcss'), ['-i', input, '-o', join(TMP, 'sotap-tw.css'), ...(MIN ? ['--minify'] : [])], SOTAP)
   let css = readFileSync(join(TMP, 'sotap-tw.css'), 'utf8')
   css = scopeCss(css, '.ms-sotap', join(TMP, 'sotap-tw.css'))
@@ -231,6 +231,8 @@ const OVERRIDES = new Map(
     [join(SOTAP, 'components/photos/PhotoImg.tsx')]: 'sotap/PhotoImg.tsx',
     [join(SOTAP, 'components/photos/photoSrc.ts')]: 'sotap/photoSrc.ts',
     [join(SOTAP, 'components/Prefs.tsx')]: 'sotap/Prefs.tsx',
+    [join(SOTAP, 'components/tabs/TodayTab.tsx')]: 'sotap/TodayTab.tsx',
+    [join(SOTAP, 'components/tabs/ProgressTab.tsx')]: 'sotap/ProgressTab.tsx',
     // My Space
     [join(MS, 'src/components/work/work-workspace.tsx')]: 'myspace/work-workspace.tsx',
     [join(MS, 'src/components/health/health-workspace.tsx')]: 'myspace/health-workspace.tsx',

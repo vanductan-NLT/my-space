@@ -104,6 +104,41 @@
       return { status: 'saved' }
     },
   })
-  const caps = { db, assets, downloads }
+  // Claude giả: trả lời đúng định dạng mà trang yêu cầu, để thử giao diện.
+  const lastText = input => (typeof input === 'string' ? input : input[input.length - 1].content)
+  const fullText = input => (typeof input === 'string' ? input : input.map(t => t.content).join('\n'))
+  const fake = input => {
+    const t = fullText(input)
+    if (t.includes('"items"')) {
+      const ids = (/các id: ([^)]+)\)/.exec(t)?.[1] || '').split(',').map(s => s.trim()).filter(Boolean)
+      return JSON.stringify({ summary: 'Buổi lưng hôm nay: giữ tạ bài chính vì lần trước thấy nặng, tăng nhẹ bài phụ.', items: ids.map((id, i) => ({ id, kg: i % 2 ? 6 : 8, reps: '10/10/10', note: i % 2 ? 'Lần trước đủ rep, tăng 1kg.' : 'Giữ tạ, tập trung kỹ thuật.' })) })
+    }
+    if (t.includes('"table"')) {
+      return JSON.stringify({
+        stage: 'Tuần 6/16 · Tăng khối lượng', level: 'Bạn đã qua giai đoạn làm quen và đang tăng khối lượng. Cân nặng tăng từ 61 lên 68kg trong 1 tháng.',
+        adherence: '14/20 buổi chính, đều nhưng hụt buổi thứ sáu.', highlights: ['Cân nặng tăng ổn định', 'Bài chính lên tạ đều'], concerns: ['Bỏ buổi thân dưới B 2 tuần liền', 'Cần ngủ đủ khi tăng tải'],
+        table: [{ exercise: 'Chèo tạ một tay', now: '8kg × 10/10/9', trend: 'lên', next: '8kg × 10/10/10', advice: 'Giữ tạ tới khi đủ rep' }, { exercise: 'Goblet squat', now: '12kg × 12/12/12', trend: 'chững', next: '14kg × 8-10', advice: 'Tăng tạ, hạ chậm 3 giây' }],
+        week: [1, 2, 3, 4, 5, 6, 7].map(i => ({ day: `2026-11-${String(27 + i > 30 ? 27 + i - 30 : 27 + i).padStart(2, '0')}`, plan: 'Thân trên A', tip: 'Khởi động vai kỹ' })),
+        weight: 'Tăng 7kg trong 5 tuần là nhanh; theo dõi vòng bụng.', nextSteps: ['Ngủ 7-8 tiếng', 'Thêm 1 buổi chạy nhẹ'],
+      })
+    }
+    return `## Ý tưởng\n- Mở rộng phần **mục tiêu** thành 3 bước cụ thể\n- Thêm ví dụ thực tế cho đoạn: "${lastText(input).slice(0, 40)}"\n\n| Ý | Vì sao |\n|---|---|\n| A | nhanh |\n\n1. Câu hỏi gợi mở: bạn muốn ai đọc trang này?`
+  }
+  const sample = async (input, opts = {}) => {
+    const text = fake(input)
+    await new Promise(r => setTimeout(r, 300))
+    if (opts.signal?.aborted) throw { code: 'cancelled', message: 'cancelled' }
+    let acc = ''
+    for (const part of text.match(/[\s\S]{1,40}/g)) {
+      acc += part
+      opts.onText?.({ text: acc, delta: part })
+      await new Promise(r => setTimeout(r, 15))
+    }
+    window.__samples = (window.__samples || 0) + 1
+    return { text, truncated: false, modelTierApplied: 'default' }
+  }
+  sample.json = async (input, opts) => JSON.parse((await sample(input, opts)).text)
+  window.__lastPrompt = null
+  const caps = { db, assets, downloads, sample: Object.assign((i, o) => ((window.__lastPrompt = typeof i === 'string' ? i : JSON.stringify(i)), sample(i, o)), { json: (i, o) => ((window.__lastPrompt = typeof i === 'string' ? i : JSON.stringify(i)), sample.json(i, o)) }) }
   window.claude = { use: name => new Promise(r => setTimeout(() => r(caps[name] ?? null), 30)) }
 })()
