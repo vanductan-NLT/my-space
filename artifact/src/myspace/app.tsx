@@ -9,6 +9,7 @@ import dynamic from '../shims/next-dynamic'
 import { currentPath, usePathname } from '../shims/next-navigation'
 import { bootTanflowCloud } from '../tanflow/cloud-kv'
 import { bootMySpaceCloud, type BootResult } from './cloud-dexie'
+import { applyAppIcon } from '../cloud/desktop'
 
 // Gốc của My Space trong artifact: thay cho app router của Next. Ba chế độ Write, Create, Frame là
 // "trang"; Work (TanFlow) và Health (Sổ tập Tân) nằm sẵn trong AppShell như bản gốc.
@@ -68,6 +69,7 @@ function CloudBadge({ boot }: { boot: BootResult }) {
 
 export async function mount(el: HTMLElement) {
   // Có kho của Claude thì tải dữ liệu trước khi vẽ; không có (mở ngoài claude.ai) thì chạy trên máy.
+  void applyAppIcon()
   await getDb()
   const boot: BootResult = await bootMySpaceCloud()
   await bootTanflowCloud()

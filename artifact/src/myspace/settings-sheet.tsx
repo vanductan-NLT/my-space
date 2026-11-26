@@ -4,6 +4,7 @@
 
 import { Check, ExternalLink, Keyboard, Pipette } from 'lucide-react'
 import { DataSection } from './data-section'
+import { DesktopInstallRow } from './desktop-row'
 import { useEffect, useState } from 'react'
 import { ACCENTS, applyAccent, isHex, readAccent, resolveAccent } from 'myspace/lib/accent'
 import { useI18n, type Lang } from 'myspace/lib/i18n'
@@ -162,6 +163,8 @@ export function SettingsSheet({
                 <span className="switch" aria-hidden="true" />
               </button>
             )}
+
+            <DesktopInstallRow />
 
             <a className="settings-row" href={REPO_URL} target="_blank" rel="noopener noreferrer">
               <span>
