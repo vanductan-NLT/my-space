@@ -109,6 +109,7 @@
   const fullText = input => (typeof input === 'string' ? input : input.map(t => t.content).join('\n'))
   const fake = input => {
     const t = fullText(input)
+    if (t.includes('đúng MỘT bài')) return JSON.stringify({ kg: 12, reps: '10/10/9', note: 'Lần trước đủ rep ở 11kg, tăng nhẹ lên 12kg.' })
     if (t.includes('"items"')) {
       const ids = (/các id: ([^)]+)\)/.exec(t)?.[1] || '').split(',').map(s => s.trim()).filter(Boolean)
       return JSON.stringify({ summary: 'Buổi lưng hôm nay: giữ tạ bài chính vì lần trước thấy nặng, tăng nhẹ bài phụ.', items: ids.map((id, i) => ({ id, kg: i % 2 ? 6 : 8, reps: '10/10/10', note: i % 2 ? 'Lần trước đủ rep, tăng 1kg.' : 'Giữ tạ, tập trung kỹ thuật.' })) })
