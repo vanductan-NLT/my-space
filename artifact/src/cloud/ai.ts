@@ -49,6 +49,8 @@ export function aiErrorText(e: unknown, vi = true): string {
       return vi ? 'Nội dung quá dài. Chọn một đoạn ngắn hơn rồi hỏi lại.' : 'Too much text. Select a shorter part and ask again.'
     case 'refused':
       return vi ? 'Claude không trả lời yêu cầu này. Thử hỏi cách khác.' : "Claude declined this request. Try asking differently."
+    case 'no_weight':
+      return vi ? 'Claude chưa đưa được mức tạ cho bài này. Bấm thử lại, hoặc nhập tạ theo mục tiêu công thức.' : "Claude couldn't give a weight for this lift. Try again, or enter the formula target."
     case 'invalid_json':
       return vi ? 'Claude trả lời sai định dạng. Bấm thử lại.' : 'Claude replied in the wrong format. Try again.'
     default:

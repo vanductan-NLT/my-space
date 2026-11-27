@@ -231,7 +231,6 @@ const OVERRIDES = new Map(
     [join(SOTAP, 'components/photos/PhotoImg.tsx')]: 'sotap/PhotoImg.tsx',
     [join(SOTAP, 'components/photos/photoSrc.ts')]: 'sotap/photoSrc.ts',
     [join(SOTAP, 'components/Prefs.tsx')]: 'sotap/Prefs.tsx',
-    [join(SOTAP, 'components/tabs/TodayTab.tsx')]: 'sotap/TodayTab.tsx',
     [join(SOTAP, 'components/today/ExerciseLogPanel.tsx')]: 'sotap/ExerciseLogPanel.tsx',
     [join(SOTAP, 'components/tabs/ProgressTab.tsx')]: 'sotap/ProgressTab.tsx',
     // My Space

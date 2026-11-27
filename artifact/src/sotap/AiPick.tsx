@@ -18,7 +18,7 @@ export function AiPick({ ex, date, target, kg, onApply }: { ex: Exercise; date: 
   const vi = lang === 'vi'
   const { data, logs, profile, effortOf } = useData()
   const saved = useKv<DayPicks>(dayKey(date))
-  const pick = saved?.items.find(i => i.id === ex.id)
+  const pick = saved?.items.find(i => i.id === ex.id && i.kg > 0)
   const [avail, setAvail] = useState<boolean | null>(null)
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
@@ -45,12 +45,12 @@ export function AiPick({ ex, date, target, kg, onApply }: { ex: Exercise; date: 
 
 ${buildContext({ data, logs, profile, effortOf, today: date }, date)}
 
-Nhiệm vụ: đề xuất mức tạ cho đúng MỘT bài là "${name}" [${ex.id}] trong buổi ngày ${date}. Xét lịch sử riêng của bài này (tạ, rep, cảm giác, ghi chú), mục tiêu theo công thức${target.kg ? ` (${target.kg}kg)` : ''}, mức sẵn sàng hôm nay và giai đoạn hiện tại. Được giữ, tăng hoặc giảm so với công thức, nhưng phải là mức tạ thực tế (làm tròn 0,5kg).
+Nhiệm vụ: đề xuất mức tạ cho đúng MỘT bài là "${name}" [${ex.id}] trong buổi ngày ${date}. Xét lịch sử riêng của bài này (tạ, rep, cảm giác, ghi chú), mục tiêu theo công thức${target.kg ? ` (${target.kg}kg)` : ''}, mức sẵn sàng hôm nay và giai đoạn hiện tại. Được giữ, tăng hoặc giảm so với công thức, nhưng phải là mức tạ thực tế (làm tròn 0,5kg). BẮT BUỘC đưa một số kg lớn hơn 0: thiếu lịch sử thì lấy mục tiêu theo công thức, hoặc tạ của bài tương tự đã tập, làm mốc; tuyệt đối không trả 0 và không từ chối.
 Trả lời ${vi ? 'bằng tiếng Việt' : 'in English'}, chỉ một JSON đúng dạng: {"kg": <số kg mỗi bên>, "reps": "<rep từng hiệp, ví dụ 10/10/9>", "note": "<vì sao, tối đa 20 từ>"}`
     try {
       const r = await ai.json<unknown>(prompt, { signal: ctl.current.signal, cache: false, modelTier: 'quick' })
       const p = cleanPick(r, ex.id)
-      if (!p) throw { code: 'invalid_json' }
+      if (!p) throw { code: 'no_weight' }
       savePick(date, p)
     } catch (e) {
       if (aiGone(e)) setAvail(false)
@@ -60,7 +60,7 @@ Trả lời ${vi ? 'bằng tiếng Việt' : 'in English'}, chỉ một JSON đ�
     }
   }
 
-  const current = pick && Math.abs(kg - pick.kg) < 0.01
+  const current = !!pick && kg > 0 && Math.abs(kg - pick.kg) < 0.01
 
   return (
     <div className="aipick" data-state={busy ? 'busy' : pick ? (current || applied ? 'used' : 'ready') : 'idle'}>

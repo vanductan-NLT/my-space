@@ -13,7 +13,7 @@ export function cleanPick(x: unknown, id?: string): Pick | null {
   const o = x as Record<string, unknown>
   const pid = String(id ?? o.id ?? '')
   const kg = Number(o.kg)
-  if (!pid || !Number.isFinite(kg) || kg < 0 || kg > 200) return null
+  if (!pid || !Number.isFinite(kg) || kg <= 0 || kg > 200) return null
   return { id: pid, kg: Math.round(kg * 4) / 4, reps: String(o.reps ?? ''), note: String(o.note ?? '').slice(0, 160) }
 }
 
