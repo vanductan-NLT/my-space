@@ -152,6 +152,14 @@ function ImportDialog({ onClose }: { onClose: () => void }) {
           </p>
         )}
         <details>
+          <summary className="data-help">{vi ? 'Số liệu Sổ tập từ web cũ (so-tap-tan.vercel.app)' : 'Workout data from the old site (so-tap-tan.vercel.app)'}</summary>
+          <p className="data-help">
+            {vi
+              ? 'Đăng nhập web cũ trong Chrome, mở thêm một tab với địa chỉ so-tap-tan.vercel.app/api/data, bấm Ctrl+S để lưu thành file, rồi kéo file đó vào ô trên. Cân nặng, buổi tập và các hiệp sẽ được nhập; ảnh thì tải riêng.'
+              : 'Log in to the old site in Chrome, open so-tap-tan.vercel.app/api/data in a new tab, press Ctrl+S to save it, then drop that file above. Weights, sessions and sets are imported; photos are separate.'}
+          </p>
+        </details>
+        <details>
           <summary className="data-help">{vi ? 'Dữ liệu TanFlow ở trang cũ (tanflow.vercel.app)' : 'TanFlow data from the old site (tanflow.vercel.app)'}</summary>
           <p className="data-help">
             {vi

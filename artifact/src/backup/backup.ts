@@ -176,6 +176,12 @@ async function uploadPhoto(date: string, name: string, bytes: Uint8Array): Promi
   return `${ASSET_PREFIX}${res.id}`
 }
 
+/** Kết quả của /api/data trên web cũ, hoặc "data" trong bản sao lưu của artifact. */
+function isSotapPayload(v: unknown): boolean {
+  const d = (v as { data?: Record<string, unknown> } | null)?.data
+  return !!d && typeof d === 'object' && Array.isArray(d.sessions) && Array.isArray(d.sets) && Array.isArray(d.weights)
+}
+
 /** Nhập một loạt file (và/hoặc đoạn JSON dán vào). Không xoá gì đang có: chỉ thêm hoặc cập nhật. */
 export async function importAll(files: File[], pasted: string, progress: (msg: string) => void = () => {}): Promise<ImportReport> {
   const report: ImportReport = { lines: [], reloadMySpace: false, reloadSotap: false }
@@ -245,8 +251,10 @@ export async function importAll(files: File[], pasted: string, progress: (msg: s
         const keys = Object.entries(value.keys as Record<string, unknown>).filter(([k, v]) => k.startsWith(TF_PREFIX) && typeof v === 'string')
         for (const [k, v] of keys) kvSet(k, v as string)
         report.lines.push(`TanFlow: ${keys.length} mục.`)
-      } else if (value?.format === 'so-tap-tan-backup' && value.data && typeof value.data === 'object') {
-        const d = value.data as AppData
+      } else if (isSotapPayload(value)) {
+        // Cả bản sao lưu của artifact lẫn kết quả của /api/data trên web cũ (so-tap-tan.vercel.app/api/data):
+        // cùng một dạng { weights, sessions, sets, photos }. Ảnh trên Vercel Blob không đọc được từ đây nên bỏ qua.
+        const d = (value as { data: AppData }).data
         st.weights.push(...(d.weights ?? []))
         st.sessions.push(...(d.sessions ?? []))
         st.sets.push(...(d.sets ?? []))
